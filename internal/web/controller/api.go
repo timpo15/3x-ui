@@ -189,9 +189,7 @@ func relAPIPath(fullPath string) string {
 	return after
 }
 
-// initRouter sets up the API routes for inbounds, server, and other endpoints.
-func (a *APIController) initRouter(g *gin.RouterGroup) {
-	// Main API group
+func (a *APIController) apiGroup(g *gin.RouterGroup) *gin.RouterGroup {
 	api := g.Group("/panel/api")
 	api.Use(a.checkAPIAuth)
 	api.Use(a.enforceTokenScope)
@@ -199,7 +197,12 @@ func (a *APIController) initRouter(g *gin.RouterGroup) {
 	// advertise support, before CSRF/handlers read the body.
 	api.Use(middleware.ConfigEnvelopeMiddleware())
 	api.Use(middleware.CSRFMiddleware(getRemoteIp))
+	return api
+}
 
+// initRouter sets up the API routes for inbounds, server, and other endpoints.
+func (a *APIController) initRouter(g *gin.RouterGroup) {
+	api := a.apiGroup(g)
 	api.GET("/openapi.json", ServeOpenAPISpec)
 
 	// Inbounds API
@@ -217,6 +220,7 @@ func (a *APIController) initRouter(g *gin.RouterGroup) {
 	// Nodes API — multi-panel management
 	nodes := api.Group("/nodes")
 	a.nodeController = NewNodeController(nodes)
+	a.addProvisionRoutes(nodes)
 
 	// Hosts API — per-inbound override endpoints for subscription links
 	hosts := api.Group("/hosts")

@@ -6,6 +6,7 @@ import type { ColumnsType } from 'antd/es/table';
 import {
   ApartmentOutlined,
   ClusterOutlined,
+  CloudServerOutlined,
   CloudDownloadOutlined,
   DeleteOutlined,
   EditOutlined,
@@ -35,6 +36,7 @@ interface NodeListProps {
   selectedIds: number[];
   onSelectionChange: (ids: number[]) => void;
   onAdd: () => void;
+  onProvision?: () => void;
   onMtls: () => void;
   onEdit: (node: NodeRecord) => void;
   onDelete: (node: NodeRecord) => void;
@@ -173,6 +175,7 @@ export default function NodeList({
   selectedIds,
   onSelectionChange,
   onAdd,
+  onProvision,
   onMtls,
   onEdit,
   onDelete,
@@ -587,6 +590,11 @@ export default function NodeList({
         <Button type="primary" icon={<PlusOutlined aria-hidden />} onClick={onAdd}>
           {t('pages.nodes.addNode')}
         </Button>
+        {onProvision && (
+          <Button icon={<CloudServerOutlined aria-hidden />} onClick={onProvision}>
+            {t('pages.nodes.provision.open')}
+          </Button>
+        )}
         <Button icon={<SafetyCertificateOutlined aria-hidden />} onClick={onMtls}>
           {t('pages.nodes.mtls.title')}
         </Button>

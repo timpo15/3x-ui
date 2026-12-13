@@ -5,6 +5,11 @@
   align-items: center;
 }
 
+.nodes-page .toolbar {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .name-cell {
   display: flex;
   flex-direction: column;

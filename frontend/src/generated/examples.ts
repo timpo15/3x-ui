@@ -1073,6 +1073,50 @@ export const EXAMPLES: Record<string, unknown> = {
     "xrayState": "",
     "xrayVersion": "25.10.31"
   },
+  "ProvisionCapabilities": {
+    "enabled": true,
+    "profiles": null,
+    "public_key": null
+  },
+  "ProvisionFingerprint": {
+    "fingerprint": "SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  },
+  "ProvisionJob": {
+    "address": "203.0.113.10",
+    "attempt": 1,
+    "created_at": 1735689600,
+    "domain": "node-01.example.org",
+    "error": "",
+    "id": "e8f63bfa49f84e9f9416a9c561300ece",
+    "name": "node-01",
+    "phase": "install",
+    "profile": "xhttp-caddy",
+    "status": "running",
+    "subscription": "not_checked",
+    "updated_at": 1735689601
+  },
+  "ProvisionJobList": {
+    "jobs": [
+      {
+        "address": "203.0.113.10",
+        "attempt": 1,
+        "created_at": 1735689600,
+        "domain": "node-01.example.org",
+        "error": "",
+        "id": "e8f63bfa49f84e9f9416a9c561300ece",
+        "name": "node-01",
+        "phase": "install",
+        "profile": "xhttp-caddy",
+        "status": "running",
+        "subscription": "not_checked",
+        "updated_at": 1735689601
+      }
+    ]
+  },
+  "ProvisionProfiles": {
+    "reality-vision": false,
+    "xhttp-caddy": true
+  },
   "Readiness": {
     "blockers": [
       {

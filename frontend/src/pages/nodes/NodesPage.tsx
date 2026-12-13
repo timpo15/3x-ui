@@ -28,11 +28,13 @@ import {
 import { useTheme } from '@/hooks/useTheme';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { useNodesQuery } from '@/api/queries/useNodesQuery';
+import { useProvisionCapabilities } from '@/api/queries/useProvision';
 import type { NodeRecord } from '@/api/queries/useNodesQuery';
 import { useNodeMutations } from '@/api/queries/useNodeMutations';
 import AppSidebar from '@/layouts/AppSidebar';
 import NodeList from './NodeList';
 import NodeFormModal from './NodeFormModal';
+import ProvisionModal from './ProvisionModal';
 import { setMessageInstance } from '@/utils/messageBus';
 import { HttpUtil } from '@/utils';
 import type { PanelUpdateInfo } from '../index/PanelUpdateModal';
@@ -100,6 +102,8 @@ export default function NodesPage() {
   });
 
   const [formOpen, setFormOpen] = useState(false);
+  const [provisionOpen, setProvisionOpen] = useState(false);
+  const capabilities = useProvisionCapabilities();
   const [formMode, setFormMode] = useState<'add' | 'edit'>('add');
   const [formNode, setFormNode] = useState<NodeRecord | null>(null);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
@@ -351,6 +355,24 @@ export default function NodesPage() {
                     </Card>
                   </Col>
 
+                  {capabilities.isError && (
+                    <Col span={24}>
+                      <Alert
+                        type="warning"
+                        showIcon
+                        title={t('pages.nodes.provision.unavailable')}
+                        action={
+                          <Button
+                            size="small"
+                            loading={capabilities.isFetching}
+                            onClick={() => capabilities.refetch()}
+                          >
+                            {t('refresh')}
+                          </Button>
+                        }
+                      />
+                    </Col>
+                  )}
                   <Col span={24}>
                     <NodeList
                       nodes={nodes}
@@ -360,6 +382,11 @@ export default function NodesPage() {
                       selectedIds={selectedIds}
                       onSelectionChange={setSelectedIds}
                       onAdd={onAdd}
+                      onProvision={
+                        capabilities.data?.enabled && !capabilities.isError
+                          ? () => setProvisionOpen(true)
+                          : undefined
+                      }
                       onMtls={() => setMtlsOpen(true)}
                       onEdit={onEdit}
                       onDelete={onDelete}
@@ -374,6 +401,15 @@ export default function NodesPage() {
             </Spin>
           </Layout.Content>
         </Layout>
+
+        {capabilities.data?.enabled && !capabilities.isError && (
+          <ProvisionModal
+            open={provisionOpen}
+            capabilities={capabilities.data}
+            onClose={() => setProvisionOpen(false)}
+            onPublished={refetch}
+          />
+        )}
 
         <NodeFormModal
           open={formOpen}

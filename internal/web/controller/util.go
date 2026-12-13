@@ -65,19 +65,22 @@ func isTrustedForwardedRequest(c *gin.Context) bool {
 }
 
 func isTrustedProxy(ip string) bool {
+	return matchesProxy(ip, trustedProxyCIDRs(), true)
+}
+
+func matchesProxy(ip, trusted string, allowCatchAll bool) bool {
 	addr, err := netip.ParseAddr(ip)
 	if err != nil {
 		return false
 	}
 
-	trusted := trustedProxyCIDRs()
 	for value := range strings.SplitSeq(trusted, ",") {
 		value = strings.TrimSpace(value)
 		if value == "" {
 			continue
 		}
 		if prefix, err := netip.ParsePrefix(value); err == nil {
-			if prefix.Contains(addr) {
+			if (allowCatchAll || prefix.Bits() > 0) && prefix.Contains(addr) {
 				return true
 			}
 			continue

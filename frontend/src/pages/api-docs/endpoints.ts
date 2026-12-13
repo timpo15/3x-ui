@@ -65,6 +65,19 @@ export interface Section {
   endpoints: Endpoint[];
 }
 
+const provisionSession = [{ cookieAuth: [] }] as const;
+const provisionTarget: EndpointParam[] = [
+  { name: 'address', in: 'body (json)', type: 'string', desc: 'Public VPS IP address.' },
+  { name: 'domain', in: 'body (json)', type: 'string', desc: 'DNS name pointing to this address.' },
+];
+const provisionJobID: EndpointParam = {
+  name: 'id',
+  in: 'path',
+  type: 'string',
+  pattern: '^[a-f0-9]{32}$',
+  desc: 'Provisioning job ID.',
+};
+
 // /inbounds/update replaces the whole row, so it takes the same payload as /add.
 const inboundBody =
   '{\n  "enable": true,\n  "remark": "VLESS-443",\n  "listen": "",\n  "port": 443,\n  "protocol": "vless",\n  "expiryTime": 0,\n  "total": 0,\n  "settings": {\n    "clients": [{ "id": "...", "email": "user1" }],\n    "decryption": "none",\n    "fallbacks": []\n  },\n  "streamSettings": {\n    "network": "tcp",\n    "security": "reality",\n    "realitySettings": { "show": false, "dest": "..." }\n  },\n  "sniffing": {\n    "enabled": true,\n    "destOverride": ["http", "tls"]\n  }\n}';
@@ -1706,6 +1719,69 @@ export const sections: readonly Section[] = [
           'List every configured node with its connection details, health, and last heartbeat patch.',
         responseSchema: 'NodeView',
         responseSchemaArray: true,
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/nodes/provision/capabilities',
+        summary: 'Check whether VPS provisioning is enabled and which profiles are available.',
+        description:
+          'Requires the primary administrator session. All provisioning writes require a matching HTTPS Origin and CSRF token.',
+        security: provisionSession,
+        responseSchema: 'ProvisionCapabilities',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/nodes/provision/fingerprint',
+        summary: 'Read the SSH ED25519 fingerprint for verification against the hosting console.',
+        security: provisionSession,
+        params: provisionTarget,
+        responseSchema: 'ProvisionFingerprint',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/nodes/provision/jobs',
+        summary: 'Queue an installation or return its existing job.',
+        security: provisionSession,
+        params: [
+          ...provisionTarget,
+          { name: 'name', in: 'body (json)', type: 'string', desc: 'Unique node name.' },
+          {
+            name: 'profile',
+            in: 'body (json)',
+            type: 'string',
+            enum: ['xhttp-caddy', 'reality-vision'],
+          },
+          {
+            name: 'fingerprint',
+            in: 'body (json)',
+            type: 'string',
+            desc: 'Verified OpenSSH SHA256 fingerprint of the host key.',
+          },
+        ],
+        responseSchema: 'ProvisionJob',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/nodes/provision/jobs',
+        summary: 'List recent VPS provisioning jobs.',
+        security: provisionSession,
+        responseSchema: 'ProvisionJobList',
+      },
+      {
+        method: 'GET',
+        path: '/panel/api/nodes/provision/jobs/:id',
+        summary: 'Get the current provisioning stage and subscription verification result.',
+        security: provisionSession,
+        params: [provisionJobID],
+        responseSchema: 'ProvisionJob',
+      },
+      {
+        method: 'POST',
+        path: '/panel/api/nodes/provision/jobs/:id/retry',
+        summary: 'Retry a failed installation using the same verified target.',
+        security: provisionSession,
+        params: [provisionJobID],
+        responseSchema: 'ProvisionJob',
       },
       {
         method: 'POST',

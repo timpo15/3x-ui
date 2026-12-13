@@ -1042,6 +1042,45 @@ export const ProbeResultUISchema = z.object({
 });
 export type ProbeResultUI = z.infer<typeof ProbeResultUISchema>;
 
+export const ProvisionCapabilitiesSchema = z.object({
+  enabled: z.boolean(),
+  profiles: z.lazy(() => ProvisionProfilesSchema).nullable().optional(),
+  public_key: z.string().nullable().optional(),
+});
+export type ProvisionCapabilities = z.infer<typeof ProvisionCapabilitiesSchema>;
+
+export const ProvisionFingerprintSchema = z.object({
+  fingerprint: z.string(),
+});
+export type ProvisionFingerprint = z.infer<typeof ProvisionFingerprintSchema>;
+
+export const ProvisionJobSchema = z.object({
+  address: z.string(),
+  attempt: z.number().int(),
+  created_at: z.number().int(),
+  domain: z.string(),
+  error: z.string(),
+  id: z.string(),
+  name: z.string(),
+  phase: z.string(),
+  profile: z.string(),
+  status: z.string(),
+  subscription: z.string(),
+  updated_at: z.number().int(),
+});
+export type ProvisionJob = z.infer<typeof ProvisionJobSchema>;
+
+export const ProvisionJobListSchema = z.object({
+  jobs: z.array(z.lazy(() => ProvisionJobSchema)),
+});
+export type ProvisionJobList = z.infer<typeof ProvisionJobListSchema>;
+
+export const ProvisionProfilesSchema = z.object({
+  'reality-vision': z.boolean(),
+  'xhttp-caddy': z.boolean(),
+});
+export type ProvisionProfiles = z.infer<typeof ProvisionProfilesSchema>;
+
 export const ReadinessSchema = z.object({
   blockers: z.array(z.lazy(() => BlockerSchema)),
   installCommand: z.string(),

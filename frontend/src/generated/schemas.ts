@@ -4322,6 +4322,141 @@ export const SCHEMAS: Record<string, unknown> = {
     ],
     "type": "object"
   },
+  "ProvisionCapabilities": {
+    "description": "ProvisionCapabilities contains only values that the browser needs to enroll a VPS.",
+    "properties": {
+      "enabled": {
+        "example": true,
+        "type": "boolean"
+      },
+      "profiles": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ProvisionProfiles"
+          }
+        ],
+        "nullable": true
+      },
+      "public_key": {
+        "nullable": true,
+        "type": "string"
+      }
+    },
+    "required": [
+      "enabled"
+    ],
+    "type": "object"
+  },
+  "ProvisionFingerprint": {
+    "properties": {
+      "fingerprint": {
+        "example": "SHA256:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "type": "string"
+      }
+    },
+    "required": [
+      "fingerprint"
+    ],
+    "type": "object"
+  },
+  "ProvisionJob": {
+    "properties": {
+      "address": {
+        "example": "203.0.113.10",
+        "type": "string"
+      },
+      "attempt": {
+        "example": 1,
+        "type": "integer"
+      },
+      "created_at": {
+        "example": 1735689600,
+        "format": "int64",
+        "type": "integer"
+      },
+      "domain": {
+        "example": "node-01.example.org",
+        "type": "string"
+      },
+      "error": {
+        "type": "string"
+      },
+      "id": {
+        "example": "e8f63bfa49f84e9f9416a9c561300ece",
+        "type": "string"
+      },
+      "name": {
+        "example": "node-01",
+        "type": "string"
+      },
+      "phase": {
+        "example": "install",
+        "type": "string"
+      },
+      "profile": {
+        "example": "xhttp-caddy",
+        "type": "string"
+      },
+      "status": {
+        "example": "running",
+        "type": "string"
+      },
+      "subscription": {
+        "example": "not_checked",
+        "type": "string"
+      },
+      "updated_at": {
+        "example": 1735689601,
+        "format": "int64",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "address",
+      "attempt",
+      "created_at",
+      "domain",
+      "error",
+      "id",
+      "name",
+      "phase",
+      "profile",
+      "status",
+      "subscription",
+      "updated_at"
+    ],
+    "type": "object"
+  },
+  "ProvisionJobList": {
+    "properties": {
+      "jobs": {
+        "items": {
+          "$ref": "#/components/schemas/ProvisionJob"
+        },
+        "type": "array"
+      }
+    },
+    "required": [
+      "jobs"
+    ],
+    "type": "object"
+  },
+  "ProvisionProfiles": {
+    "properties": {
+      "reality-vision": {
+        "type": "boolean"
+      },
+      "xhttp-caddy": {
+        "example": true,
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "reality-vision",
+      "xhttp-caddy"
+    ],
+    "type": "object"
+  },
   "Readiness": {
     "description": "Readiness is the host's ability to run any kernel-mode inbound at all.",
     "properties": {

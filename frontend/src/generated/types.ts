@@ -979,6 +979,40 @@ export interface ProbeResultUI {
   xrayVersion: string;
 }
 
+export interface ProvisionCapabilities {
+  enabled: boolean;
+  profiles?: ProvisionProfiles | null;
+  public_key?: string | null;
+}
+
+export interface ProvisionFingerprint {
+  fingerprint: string;
+}
+
+export interface ProvisionJob {
+  address: string;
+  attempt: number;
+  created_at: number;
+  domain: string;
+  error: string;
+  id: string;
+  name: string;
+  phase: string;
+  profile: string;
+  status: string;
+  subscription: string;
+  updated_at: number;
+}
+
+export interface ProvisionJobList {
+  jobs: ProvisionJob[];
+}
+
+export interface ProvisionProfiles {
+  'reality-vision': boolean;
+  'xhttp-caddy': boolean;
+}
+
 export interface Readiness {
   blockers: Blocker[];
   installCommand: string;
